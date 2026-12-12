@@ -1,13 +1,15 @@
 
 import asyncio
+from datetime import date
 
 from sqlalchemy import select
 
+from app.core.security import hash_password
 from app.core.database import SessionLocal
 from app.modules.auth.models import User
 from app.modules.donations.models import Donation
 from app.modules.requests.models import FoodRequest
-from datetime import date
+
 
 async def main():
 
@@ -26,7 +28,7 @@ async def main():
             User(
                 full_name="Rahim Uddin",
                 email="admin@secondserve.com",
-                hashed_password="placeholder-hash",
+                hashed_password=hash_password("Admin@123"),
                 role="admin",
                 is_active=True,
                 failed_login_attempts=0
@@ -34,7 +36,7 @@ async def main():
             User(
                 full_name="Nusrat Jahan",
                 email="manager@secondserve.com",
-                hashed_password="placeholder-hash",
+                hashed_password=hash_password("Admin@123"),
                 role="request_manager",
                 is_active=True,
                 failed_login_attempts=0
@@ -42,7 +44,7 @@ async def main():
             User(
                 full_name="Karim Ahmed",
                 email="volunteer@secondserve.com",
-                hashed_password="placeholder-hash",
+                hashed_password=hash_password("Admin@123"),
                 role="volunteer",
                 is_active=True,
                 failed_login_attempts=0
