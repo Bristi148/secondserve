@@ -4,6 +4,7 @@ from fastapi import FastAPI, APIRouter
 
 from app.core.errors import register_error_handlers
 from app.modules.auth.controller import router as auth_router
+from app.modules.donations.controller import router as donations_router
 
 
 router = APIRouter(prefix="/api/v1")
@@ -15,6 +16,7 @@ def health_check():
 
 
 router.include_router(auth_router)
+router.include_router(donations_router)
 
 app = FastAPI(title="SecondServe")
 
