@@ -1,6 +1,7 @@
 
 
 from fastapi import FastAPI, APIRouter
+from fastapi.staticfiles import StaticFiles
 
 from app.core.errors import register_error_handlers
 from app.modules.auth.controller import router as auth_router
@@ -21,5 +22,11 @@ router.include_router(donations_router)
 app = FastAPI(title="SecondServe")
 
 register_error_handlers(app)
+
+app.mount(
+    "/app",
+    StaticFiles(directory="frontend", html=True),
+    name="frontend"
+)
 
 app.include_router(router)

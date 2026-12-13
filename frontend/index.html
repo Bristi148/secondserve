@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SecondServe</title>
+<style>
+  :root {
+    --green: #2f6f4e;
+    --green-dark: #24573d;
+    --bg: #f6f4ee;
+    --card: #ffffff;
+    --text: #232323;
+    --muted: #6b6b6b;
+    --line: #e2ded2;
+    --red: #b3372f;
+    --amber: #b7791f;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: "Segoe UI", system-ui, -apple-system, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.45;
+  }
+  h1, h2, h3 { margin: 0; }
+  button, input, select { font: inherit; }
+  .hidden { display: none !important; }
+
+  /* ---------- login screen ---------- */
+  .auth-wrap { max-width: 400px; margin: 8vh auto; padding: 0 16px; }
+  .brand { font-size: 28px; font-weight: 700; color: var(--green); }
+  .tagline { color: var(--muted); margin: 4px 0 20px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 20px; }
+  .tabs { display: flex; gap: 4px; margin-bottom: 16px; border-bottom: 1px solid var(--line); }
+  .tab { background: none; border: none; padding: 8px 14px; cursor: pointer; color: var(--muted); border-bottom: 2px solid transparent; }
+  .tab.active { color: var(--green); border-bottom-color: var(--green); font-weight: 600; }
+  label { display: block; font-size: 13px; color: var(--muted); margin: 12px 0 4px; }
+  input, select { width: 100%; padding: 9px 10px; border: 1px solid #cfcabb; border-radius: 6px; background: #fff; }
+  input:focus, select:focus { outline: 2px solid #bcd8c8; border-color: var(--green); }
+  .btn { background: var(--green); color: #fff; border: none; border-radius: 6px; padding: 9px 16px; cursor: pointer; }
+  .btn:hover { background: var(--green-dark); }
+  .btn.full { width: 100%; margin-top: 18px; }
+  .btn.ghost { background: transparent; color: var(--green); border: 1px solid var(--green); }
+  .btn.ghost:hover { background: #eaf2ed; }
+  .btn.small { padding: 5px 10px; font-size: 13px; }
+  .btn.danger { background: transparent; color: var(--red); border: 1px solid var(--red); }
+  .btn.danger:hover { background: #f8e9e8; }
+  .msg { margin-top: 14px; padding: 9px 12px; border-radius: 6px; font-size: 14px; }
+  .msg.error { background: #f8e9e8; color: var(--red); }
+  .msg.ok { background: #e6f1ea; color: var(--green-dark); }
+  .demo { margin-top: 16px; font-size: 13px; color: var(--muted); }
+  .demo button { background: none; border: none; color: var(--green); cursor: pointer; padding: 0; text-decoration: underline; }
+
+  /* ---------- main app ---------- */
+  header { background: var(--green); color: #fff; }
+  .bar { max-width: 1050px; margin: 0 auto; padding: 12px 16px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .bar .brand { color: #fff; font-size: 20px; }
+  .who { font-size: 14px; display: flex; align-items: center; gap: 10px; }
+  .role { background: rgba(255,255,255,.2); border-radius: 12px; padding: 2px 10px; font-size: 12px; text-transform: capitalize; }
+  .who button { background: none; border: 1px solid rgba(255,255,255,.6); color: #fff; border-radius: 6px; padding: 4px 10px; cursor: pointer; }
+  main { max-width: 1050px; margin: 0 auto; padding: 20px 16px 60px; }
+
+  .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 20px; }
+  .stat { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; }
+  .stat .n { font-size: 26px; font-weight: 700; }
+  .stat .l { font-size: 13px; color: var(--muted); }
+  .stat.warn .n { color: var(--amber); }
+
+  .toolbar { display: flex; flex-wrap: wrap; gap: 10px; align-items: end; margin-bottom: 14px; }
+  .toolbar .f { flex: 1 1 150px; }
+  .toolbar label { margin-top: 0; }
+  .section-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+
+  .list { display: grid; gap: 10px; }
+  .item { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 14px 16px; display: grid; grid-template-columns: 1fr auto; gap: 8px 16px; }
+  .item h3 { font-size: 17px; }
+  .meta { color: var(--muted); font-size: 14px; margin-top: 2px; }
+  .badges { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+  .badge { font-size: 12px; padding: 2px 9px; border-radius: 10px; border: 1px solid var(--line); background: #f3f1ea; }
+  .badge.pending, .badge.approved, .badge.rejected, .badge.cancelled { text-transform: capitalize; }
+  .badge.approved { background: #e1efe6; color: var(--green-dark); border-color: #bcd8c8; }
+  .badge.pending { background: #fbf0d9; color: #8a5a10; border-color: #ecd9aa; }
+  .badge.rejected, .badge.cancelled { background: #f4e2e0; color: var(--red); border-color: #e6c2be; }
+  .badge.soon { background: #fbf0d9; color: #8a5a10; border-color: #ecd9aa; }
+  .badge.expired { background: #f4e2e0; color: var(--red); border-color: #e6c2be; }
+  .actions { display: flex; flex-direction: column; gap: 6px; align-items: flex-end; justify-content: center; }
+  .actions select { width: auto; padding: 5px 8px; font-size: 13px; }
+  .empty { text-align: center; color: var(--muted); padding: 30px; background: var(--card); border: 1px dashed var(--line); border-radius: 8px; }
+
+  .formgrid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0 14px; }
+  .formgrid .wide { grid-column: span 3; }
+  .toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); z-index: 5; }
+
+  @media (max-width: 760px) {
+    .stats { grid-template-columns: repeat(2, 1fr); }
+    .formgrid { grid-template-columns: 1fr; }
+    .formgrid .wide { grid-column: span 1; }
+    .item { grid-template-columns: 1fr; }
+    .actions { flex-direction: row; align-items: center; justify-content: flex-start; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ============ LOGIN / REGISTER ============ -->
+<div id="authView" class="auth-wrap">
+  <div class="brand">SecondServe</div>
+  <p class="tagline">Food donation and distribution management</p>
+  <div class="card">
+    <div class="tabs">
+      <button class="tab active" id="tabLogin">Log in</button>
+      <button class="tab" id="tabRegister">Register</button>
+    </div>
+
+    <form id="loginForm">
+      <label for="lEmail">Email</label>
+      <input id="lEmail" type="email" required autocomplete="username">
+      <label for="lPass">Password</label>
+      <input id="lPass" type="password" required autocomplete="current-password">
+      <button class="btn full" type="submit">Log in</button>
+      <div class="demo">Demo: <button type="button" id="fillAdmin">fill admin account</button></div>
+    </form>
+
+    <form id="registerForm" class="hidden">
+      <label for="rName">Full name</label>
+      <input id="rName" required>
+      <label for="rEmail">Email</label>
+      <input id="rEmail" type="email" required>
+      <label for="rPass">Password (min 6 characters)</label>
+      <input id="rPass" type="password" minlength="6" required>
+      <label for="rRole">Role</label>
+      <select id="rRole">
+        <option value="volunteer">Volunteer</option>
+        <option value="request_manager">Request manager</option>
+      </select>
+      <button class="btn full" type="submit">Create account</button>
+    </form>
+
+    <div id="authMsg"></div>
+  </div>
+</div>
+
+<!-- ============ MAIN APP ============ -->
+<div id="appView" class="hidden">
+  <header>
+    <div class="bar">
+      <div class="brand">SecondServe</div>
+      <div class="who">
+        <span id="whoName"></span>
+        <span class="role" id="whoRole"></span>
+        <button id="logoutBtn">Log out</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <div class="stats">
+      <div class="stat"><div class="n" id="sTotal">0</div><div class="l">Donations</div></div>
+      <div class="stat"><div class="n" id="sPending">0</div><div class="l">Pending approval</div></div>
+      <div class="stat"><div class="n" id="sApproved">0</div><div class="l">Approved</div></div>
+      <div class="stat warn"><div class="n" id="sSoon">0</div><div class="l">Expiring within 3 days</div></div>
+    </div>
+
+    <div class="section-head">
+      <h2>Donations</h2>
+      <button class="btn" id="toggleForm">+ Add donation</button>
+    </div>
+
+    <div class="card hidden" id="addCard" style="margin-bottom:16px">
+      <form id="addForm">
+        <div class="formgrid">
+          <div><label>Food name</label><input id="aName" required></div>
+          <div><label>Category</label><input id="aCat" list="catList" required><datalist id="catList"></datalist></div>
+          <div><label>Location</label><input id="aLoc" required></div>
+          <div><label>Quantity</label><input id="aQty" type="number" min="0.01" step="any" required></div>
+          <div><label>Unit</label>
+            <select id="aUnit">
+              <option>kg</option><option>litres</option><option>portions</option><option>pieces</option><option>packets</option>
+            </select>
+          </div>
+          <div><label>Expiry date</label><input id="aExp" type="date" required></div>
+        </div>
+        <div style="margin-top:16px;display:flex;gap:8px">
+          <button class="btn" type="submit">Save donation</button>
+          <button class="btn ghost" type="button" id="cancelAdd">Cancel</button>
+        </div>
+        <div id="addMsg"></div>
+      </form>
+    </div>
+
+    <div class="toolbar">
+      <div class="f"><label>Search food</label><input id="fSearch" placeholder="e.g. rice"></div>
+      <div class="f"><label>Category</label><select id="fCat"><option value="">All</option></select></div>
+      <div class="f"><label>Status</label>
+        <select id="fStatus">
+          <option value="">All</option><option>pending</option><option>approved</option><option>rejected</option><option>cancelled</option>
+        </select>
+      </div>
+      <div class="f"><label>Location</label><input id="fLoc" placeholder="e.g. Mirpur"></div>
+    </div>
+
+    <div id="listMsg"></div>
+    <div class="list" id="list"></div>
+  </main>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const API = "/api/v1";
+let token = null;
+let me = null;
+let categories = new Set();
+
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+function saveToken(t) { try { t ? localStorage.setItem("ss_token", t) : localStorage.removeItem("ss_token"); } catch (e) {} }
+function loadToken() { try { return localStorage.getItem("ss_token"); } catch (e) { return null; } }
+
+function showMsg(el, text, kind) { el.innerHTML = text ? `<div class="msg ${kind}">${esc(text)}</div>` : ""; }
+
+function toast(text) {
+  const t = $("toast");
+  t.innerHTML = `<div class="msg ok">${esc(text)}</div>`;
+  setTimeout(() => (t.innerHTML = ""), 2200);
+}
+
+// FastAPI sends detail as a string, or as a list for validation errors
+function errorText(data, status) {
+  if (data && typeof data.detail === "string") return data.detail;
+  if (data && Array.isArray(data.detail)) {
+    return data.detail.map((d) => `${(d.loc || []).slice(1).join(".")}: ${d.msg}`).join("; ");
+  }
+  return `Request failed (${status})`;
+}
+
+async function api(path, options = {}) {
+  const headers = { "Content-Type": "application/json" };
+  if (token) headers["Authorization"] = "Bearer " + token;
+  const res = await fetch(API + path, { ...options, headers });
+  let data = null;
+  try { data = await res.json(); } catch (e) {}
+  if (!res.ok) {
+    if (res.status === 401 && token) { logout(); showMsg($("authMsg"), "Session ended. Please log in again.", "error"); }
+    throw new Error(errorText(data, res.status));
+  }
+  return data;
+}
+
+/* ---------- auth ---------- */
+$("tabLogin").onclick = () => switchTab(true);
+$("tabRegister").onclick = () => switchTab(false);
+function switchTab(login) {
+  $("tabLogin").classList.toggle("active", login);
+  $("tabRegister").classList.toggle("active", !login);
+  $("loginForm").classList.toggle("hidden", !login);
+  $("registerForm").classList.toggle("hidden", login);
+  showMsg($("authMsg"), "");
+}
+$("fillAdmin").onclick = () => { $("lEmail").value = "admin@secondserve.com"; $("lPass").value = "Admin@123"; };
+
+$("loginForm").onsubmit = async (e) => {
+  e.preventDefault();
+  try {
+    const data = await api("/auth/login", { method: "POST", body: JSON.stringify({ email: $("lEmail").value.trim(), password: $("lPass").value }) });
+    token = data.access_token;
+    saveToken(token);
+    await startApp();
+  } catch (err) { showMsg($("authMsg"), err.message, "error"); }
+};
+
+$("registerForm").onsubmit = async (e) => {
+  e.preventDefault();
+  try {
+    await api("/auth/register", { method: "POST", body: JSON.stringify({
+      full_name: $("rName").value.trim(), email: $("rEmail").value.trim(), password: $("rPass").value, role: $("rRole").value }) });
+    switchTab(true);
+    $("lEmail").value = $("rEmail").value.trim();
+    showMsg($("authMsg"), "Account created. You can log in now.", "ok");
+  } catch (err) { showMsg($("authMsg"), err.message, "error"); }
+};
+
+function logout() {
+  token = null; me = null; saveToken(null);
+  $("appView").classList.add("hidden");
+  $("authView").classList.remove("hidden");
+}
+$("logoutBtn").onclick = () => { logout(); showMsg($("authMsg"), ""); };
+
+async function startApp() {
+  me = await api("/auth/me");
+  $("whoName").textContent = me.full_name;
+  $("whoRole").textContent = me.role.replace("_", " ");
+  $("toggleForm").classList.toggle("hidden", me.role !== "admin");
+  $("authView").classList.add("hidden");
+  $("appView").classList.remove("hidden");
+  await loadDonations();
+}
+
+/* ---------- donations ---------- */
+function daysLeft(dateStr) {
+  const today = new Date(); today.setHours(0, 0, 0, 0);
+  const d = new Date(dateStr + "T00:00:00");
+  return Math.round((d - today) / 86400000);
+}
+
+function expiryBadge(dateStr) {
+  const n = daysLeft(dateStr);
+  if (n < 0) return `<span class="badge expired">Expired</span>`;
+  if (n <= 3) return `<span class="badge soon">Expires in ${n} day${n === 1 ? "" : "s"}</span>`;
+  return "";
+}
+
+function fillCategories(list) {
+  list.forEach((d) => categories.add(d.category));
+  const sorted = [...categories].sort();
+  const cur = $("fCat").value;
+  $("fCat").innerHTML = `<option value="">All</option>` + sorted.map((c) => `<option>${esc(c)}</option>`).join("");
+  $("fCat").value = cur;
+  $("catList").innerHTML = sorted.map((c) => `<option value="${esc(c)}">`).join("");
+}
+
+function updateStats(list) {
+  $("sTotal").textContent = list.length;
+  $("sPending").textContent = list.filter((d) => d.status === "pending").length;
+  $("sApproved").textContent = list.filter((d) => d.status === "approved").length;
+  $("sSoon").textContent = list.filter((d) => { const n = daysLeft(d.expiry_date); return n >= 0 && n <= 3; }).length;
+}
+
+function render(list) {
+  const isAdmin = me && me.role === "admin";
+  if (!list.length) { $("list").innerHTML = `<div class="empty">No donations match these filters.</div>`; return; }
+  $("list").innerHTML = list.map((d) => `
+    <div class="item">
+      <div>
+        <h3>${esc(d.food_name)}</h3>
+        <div class="meta">${esc(d.quantity)} ${esc(d.unit)} &middot; ${esc(d.location)} &middot; ${esc(d.category)}</div>
+        <div class="badges">
+          <span class="badge ${esc(d.status)}">${esc(d.status)}</span>
+          <span class="badge">Expires ${esc(d.expiry_date)}</span>
+          ${expiryBadge(d.expiry_date)}
+        </div>
+      </div>
+      ${isAdmin ? `
+      <div class="actions">
+        <select data-status="${d.id}">
+          ${["pending", "approved", "rejected", "cancelled"].map((s) => `<option ${s === d.status ? "selected" : ""}>${s}</option>`).join("")}
+        </select>
+        <button class="btn danger small" data-del="${d.id}">Delete</button>
+      </div>` : ""}
+    </div>`).join("");
+}
+
+async function loadDonations() {
+  const p = new URLSearchParams();
+  if ($("fSearch").value.trim()) p.set("search", $("fSearch").value.trim());
+  if ($("fCat").value) p.set("category", $("fCat").value);
+  if ($("fStatus").value) p.set("status", $("fStatus").value);
+  if ($("fLoc").value.trim()) p.set("location", $("fLoc").value.trim());
+  const noFilter = ![...p.keys()].length;
+  try {
+    const list = await api("/donations" + (p.toString() ? "?" + p : ""));
+    showMsg($("listMsg"), "");
+    fillCategories(list);
+    if (noFilter) updateStats(list);
+    render(list);
+  } catch (err) { showMsg($("listMsg"), err.message, "error"); }
+}
+
+let timer;
+["fSearch", "fLoc"].forEach((id) => $(id).addEventListener("input", () => { clearTimeout(timer); timer = setTimeout(loadDonations, 300); }));
+["fCat", "fStatus"].forEach((id) => $(id).addEventListener("change", loadDonations));
+
+$("list").addEventListener("change", async (e) => {
+  const id = e.target.dataset.status;
+  if (!id) return;
+  try {
+    await api("/donations/" + id, { method: "PUT", body: JSON.stringify({ status: e.target.value }) });
+    toast("Status updated");
+    loadAllStats();
+    loadDonations();
+  } catch (err) { showMsg($("listMsg"), err.message, "error"); loadDonations(); }
+});
+
+$("list").addEventListener("click", async (e) => {
+  const id = e.target.dataset.del;
+  if (!id) return;
+  if (!confirm("Delete this donation?")) return;
+  try {
+    await api("/donations/" + id, { method: "DELETE" });
+    toast("Donation deleted");
+    loadAllStats();
+    loadDonations();
+  } catch (err) { showMsg($("listMsg"), err.message, "error"); }
+});
+
+// the stat cards always describe all donations, not the filtered view
+async function loadAllStats() {
+  try { updateStats(await api("/donations")); } catch (e) {}
+}
+
+$("toggleForm").onclick = () => $("addCard").classList.toggle("hidden");
+$("cancelAdd").onclick = () => { $("addCard").classList.add("hidden"); showMsg($("addMsg"), ""); };
+
+$("addForm").onsubmit = async (e) => {
+  e.preventDefault();
+  try {
+    await api("/donations", { method: "POST", body: JSON.stringify({
+      food_name: $("aName").value.trim(), category: $("aCat").value.trim(), location: $("aLoc").value.trim(),
+      quantity: parseFloat($("aQty").value), unit: $("aUnit").value, expiry_date: $("aExp").value }) });
+    $("addForm").reset();
+    $("addCard").classList.add("hidden");
+    showMsg($("addMsg"), "");
+    toast("Donation added");
+    loadAllStats();
+    loadDonations();
+  } catch (err) { showMsg($("addMsg"), err.message, "error"); }
+};
+
+/* ---------- start ---------- */
+(async function init() {
+  token = loadToken();
+  if (token) { try { await startApp(); } catch (e) { logout(); } }
+})();
+</script>
+</body>
+</html>
