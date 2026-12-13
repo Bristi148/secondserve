@@ -9,6 +9,7 @@ from alembic import context
 from app.modules.auth import models as auth_models
 from app.modules.donations import models as donation_models
 from app.modules.requests import models as request_models
+from app.modules.knowledge import models as knowledge_models
 # this is the Alembic Config object, which provides
 # access to the values within the .ini file in use.
 config = context.config

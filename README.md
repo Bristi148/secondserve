@@ -73,19 +73,27 @@ Access to protected operations is controlled through role-based authorization.
 - Donation search by food name.
 - Input validation and error handling.
 - PostgreSQL database integration.
+- AI assistant chat (`/api/v1/chat`) with live database tool calling (donations, expiry alerts, food requests, admin actions).
+- Semantic knowledge base RAG powered by PostgreSQL `pgvector` (`/api/v1/knowledge`).
+- Model Context Protocol (MCP) server exposing SecondServe tools and resources (`app/mcp/server.py`).
+- Web frontend at `/app/` with login, registration, donation management, and AI assistant chat window.
+- Docker and Docker Compose support.
 
-**Note:** Expiry alerts, automated urgency prioritization, and reporting are planned improvements, not features currently claimed as implemented.
+**Note:** Expiry alerts in automated scheduled jobs and delivery tracking are planned improvements, not features currently claimed as implemented.
 
 ## 8. Technologies Used
 
 - Python
 - FastAPI
 - SQLAlchemy
-- PostgreSQL (Neon)
+- PostgreSQL (Neon) + pgvector
 - Alembic
 - Pydantic
 - JWT Authentication
 - bcrypt
+- OpenAI SDK (Google Gemini OpenAI-compatible API)
+- Model Context Protocol (`mcp`)
+- Docker & Docker Compose
 - uv
 - Render
 
@@ -117,9 +125,13 @@ Copy `.env.example` to `.env` and fill in the required values:
 ```env
 SECRET_KEY=your_secret_key
 DATABASE_URL=your_database_url
+LLM_API_KEY=your_gemini_api_key
+LLM_BASE_URL=https://generativelanguage.googleapis.com/v1beta/openai/
+LLM_MODEL=gemini-2.5-flash
+LLM_EMBEDDING_MODEL=gemini-embedding-001
 ```
 
-Use a strong secret key and your PostgreSQL connection URL in the required async format.
+Use a strong secret key and your PostgreSQL connection URL in the required async format (`postgresql+asyncpg://...`).
 
 ### Run database migrations
 
@@ -130,7 +142,13 @@ uv run alembic upgrade head
 ### Seed the database
 
 ```bash
-uv run python scripts/seed.py
+uv run python -m scripts.seed
+```
+
+### Ingest RAG knowledge base documents (optional, requires `LLM_API_KEY`)
+
+```bash
+uv run python -m scripts.ingest
 ```
 
 ### Start the application
@@ -139,9 +157,22 @@ uv run python scripts/seed.py
 uv run uvicorn app.main:app --reload
 ```
 
-Open the API documentation:
+Or run with Docker Compose (starts PostgreSQL with `pgvector` and the FastAPI app):
 
-http://127.0.0.1:8000/docs
+```bash
+docker compose up --build
+```
+
+Open the web application and API documentation:
+
+- Web App: http://127.0.0.1:8000/app/
+- API Docs: http://127.0.0.1:8000/docs
+
+### Run the MCP server
+
+```bash
+uv run python -m app.mcp.server
+```
 
 ## 10. Demo Accounts
 
@@ -197,6 +228,7 @@ More API endpoints and request examples are available in the interactive Swagger
 ## 12. Project Links
 
 - **GitHub Repository:** https://github.com/Bristi148/secondserve
+- **Live Web App (Frontend):** https://secondserve-ooby.onrender.com/app/
 - **Live API Documentation:** https://secondserve-ooby.onrender.com/docs
 - **Project Demonstration Video:** [Add video link here]
 
