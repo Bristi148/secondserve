@@ -230,7 +230,7 @@ More API endpoints and request examples are available in the interactive Swagger
 - **GitHub Repository:** https://github.com/Bristi148/secondserve
 - **Live Web App (Frontend):** https://secondserve-ooby.onrender.com/app/
 - **Live API Documentation:** https://secondserve-ooby.onrender.com/docs
-- **Project Demonstration Video:** [Add video link here]
+- **Project Demonstration Video:** https://drive.google.com/drive/folders/16J48eQUxmCcUlq8Boiff6Qobv3JfcuOu?usp=sharing
 
 ---
 
